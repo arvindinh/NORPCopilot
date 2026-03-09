@@ -1,0 +1,32 @@
+{
+    "testdb": [
+        {
+            "name": "users",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "int",
+                    "primary_key": true
+                }
+            ]
+        },
+        {
+            "name": "posts",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "int",
+                    "primary_key": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "int",
+                    "foreign_key": {
+                        "table": "users",
+                        "column": "id"
+                    }
+                }
+            ]
+        }
+    ]
+}

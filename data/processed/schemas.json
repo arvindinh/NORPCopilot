@@ -1,0 +1,234 @@
+{
+  "netflixdb": [
+    {
+      "name": "movie",
+      "normalized_name": "movie",
+      "columns": [
+        {
+          "name": "id",
+          "normalized_name": "id",
+          "type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "created_date",
+          "normalized_name": "created_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "modified_date",
+          "normalized_name": "modified_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "available_globally",
+          "normalized_name": "available_globally",
+          "type": "bit"
+        },
+        {
+          "name": "locale",
+          "normalized_name": "locale",
+          "type": "varchar(10)"
+        },
+        {
+          "name": "original_title",
+          "normalized_name": "original_title",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "release_date",
+          "normalized_name": "release_date",
+          "type": "date"
+        },
+        {
+          "name": "runtime",
+          "normalized_name": "runtime",
+          "type": "bigint"
+        },
+        {
+          "name": "title",
+          "normalized_name": "title",
+          "type": "varchar(255)"
+        }
+      ]
+    },
+    {
+      "name": "season",
+      "normalized_name": "season",
+      "columns": [
+        {
+          "name": "id",
+          "normalized_name": "id",
+          "type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "created_date",
+          "normalized_name": "created_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "modified_date",
+          "normalized_name": "modified_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "original_title",
+          "normalized_name": "original_title",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "release_date",
+          "normalized_name": "release_date",
+          "type": "date"
+        },
+        {
+          "name": "runtime",
+          "normalized_name": "runtime",
+          "type": "bigint"
+        },
+        {
+          "name": "season_number",
+          "normalized_name": "season_number",
+          "type": "int"
+        },
+        {
+          "name": "title",
+          "normalized_name": "title",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "tv_show_id",
+          "normalized_name": "tv_show_id",
+          "type": "bigint",
+          "foreign_key": {
+            "table": "tv_show",
+            "column": "id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tv_show",
+      "normalized_name": "tv_show",
+      "columns": [
+        {
+          "name": "id",
+          "normalized_name": "id",
+          "type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "created_date",
+          "normalized_name": "created_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "modified_date",
+          "normalized_name": "modified_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "available_globally",
+          "normalized_name": "available_globally",
+          "type": "bit"
+        },
+        {
+          "name": "locale",
+          "normalized_name": "locale",
+          "type": "varchar(10)"
+        },
+        {
+          "name": "original_title",
+          "normalized_name": "original_title",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "release_date",
+          "normalized_name": "release_date",
+          "type": "date"
+        },
+        {
+          "name": "title",
+          "normalized_name": "title",
+          "type": "varchar(255)"
+        }
+      ]
+    },
+    {
+      "name": "view_summary",
+      "normalized_name": "view_summary",
+      "columns": [
+        {
+          "name": "id",
+          "normalized_name": "id",
+          "type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "created_date",
+          "normalized_name": "created_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "modified_date",
+          "normalized_name": "modified_date",
+          "type": "datetime(6)"
+        },
+        {
+          "name": "cumulative_weeks_in_top10",
+          "normalized_name": "cumulative_weeks_in_top10",
+          "type": "int"
+        },
+        {
+          "name": "duration",
+          "normalized_name": "duration",
+          "type": "enum('semi_annually', 'weekly')"
+        },
+        {
+          "name": "end_date",
+          "normalized_name": "end_date",
+          "type": "date"
+        },
+        {
+          "name": "hours_viewed",
+          "normalized_name": "hours_viewed",
+          "type": "int"
+        },
+        {
+          "name": "start_date",
+          "normalized_name": "start_date",
+          "type": "date"
+        },
+        {
+          "name": "view_rank",
+          "normalized_name": "view_rank",
+          "type": "int"
+        },
+        {
+          "name": "views",
+          "normalized_name": "views",
+          "type": "int"
+        },
+        {
+          "name": "movie_id",
+          "normalized_name": "movie_id",
+          "type": "bigint",
+          "foreign_key": {
+            "table": "movie",
+            "column": "id"
+          }
+        },
+        {
+          "name": "season_id",
+          "normalized_name": "season_id",
+          "type": "bigint",
+          "foreign_key": {
+            "table": "season",
+            "column": "id"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+sqlglot
+networkx
+mysql-connector-python
+pytest
