@@ -14,7 +14,8 @@ The current implementation supports:
 
 - Extracting tables, columns, primary keys, and foreign keys from .sql schema files
 - Converting the schema into a graph representation where tables are nodes and foreign key relationships are edges
-- Unit tests to verify schema extraction and graph construction
+- Deterministically serializing the schema graph into a depth-first sequence for downstream processing
+- Unit tests to verify schema extraction, graph construction, and serialization
 
 This graph will later be used for join path discovery and schema routing.
 
@@ -28,10 +29,12 @@ data/
 scripts/
   extract_schema.py   # extract schema information from SQL files
   create_graph.py     # build a graph representation of the schema
+  serialize_schema.py # serialize schema graphs into sequence strings
 
 tests/
   test_extract_schema.py
   test_create_graph.py
+  test_serialize_schema.py
   data/                # test json schemas
 ```
 
@@ -71,3 +74,4 @@ The tests verify that:
 - tables and columns are correctly extracted
 - primary and foreign keys are detected
 - the schema graph correctly represents table relationships
+- schemas can be accurately serialized through deterministic DFS traversal
