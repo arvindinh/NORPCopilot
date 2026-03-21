@@ -1,6 +1,6 @@
 import json
 
-from scripts.create_graph import schema_to_graph
+from norpcopilot.graph.network import schema_to_graph
 
 
 def test_nodes_exist():

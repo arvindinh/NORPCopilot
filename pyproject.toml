@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "norpcopilot"
+version = "0.1.0"
+description = "A RAG-based Schema Routing pipeline for NL2SQL"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "sqlglot",
+    "networkx",
+    "mysql-connector-python",
+    "faiss-cpu",
+    "sentence-transformers",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

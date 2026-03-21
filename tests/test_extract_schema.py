@@ -2,7 +2,7 @@ import json
 import os
 import tempfile
 
-from scripts.extract_schema import extract_sql_schema
+from norpcopilot.schema.parser import extract_sql_schema
 
 def write_temp_sql(sql_text):
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".sql")

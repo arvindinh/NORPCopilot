@@ -2,3 +2,5 @@ sqlglot
 networkx
 mysql-connector-python
 pytest
+faiss-cpu
+sentence-transformers
