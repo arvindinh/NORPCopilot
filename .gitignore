@@ -5,3 +5,9 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.egg-info/
+
+# Datasets and outputs
+data/spider/
+data/processed/spider_schemas.json
+data/processed/dev_gold*.sql
+results/evaluations/*.sql

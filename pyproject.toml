@@ -14,6 +14,9 @@ dependencies = [
     "mysql-connector-python",
     "faiss-cpu",
     "sentence-transformers",
+    "openai",
+    "pydantic",
+    "python-dotenv",
 ]
 
 [project.optional-dependencies]
