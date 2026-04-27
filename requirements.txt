@@ -7,3 +7,6 @@ sentence-transformers
 openai
 pydantic
 python-dotenv
+sqlalchemy
+streamlit
+pandas

@@ -6,6 +6,7 @@ from norpcopilot.retrieval.embedding import SentenceTransformerEmbedder
 from norpcopilot.retrieval.index import SchemaRetriever
 from norpcopilot.graph.network import schema_to_graph
 from norpcopilot.generation.sql import generate_sql
+from norpcopilot.execution.executor import execute_query, SecurityGuardrailError
 
 def load_schemas(filepath: str) -> dict:
     with open(filepath, 'r') as f:
@@ -33,7 +34,12 @@ def main():
     parser.add_argument("--schema_file", type=str, default="data/processed/schemas.json", help="Path to schemas.json")
     parser.add_argument("--query", type=str, required=True, help="Natural language query")
     parser.add_argument("--top_k", type=int, default=3, help="Number of schemas to retrieve")
+    parser.add_argument("--execute", action="store_true", help="Execute the generated query against the database")
+    parser.add_argument("--db_url", type=str, help="SQLAlchemy database URL (required if --execute is used)")
     args = parser.parse_args()
+
+    if args.execute and not args.db_url:
+        parser.error("--db_url is required when --execute is used")
 
     schemas = load_schemas(args.schema_file)
     
@@ -91,6 +97,30 @@ def main():
     print("Generated SQL:\n```sql")
     print(f"{sql_result.sql_code}")
     print("```\n")
+
+    # 6. Execute SQL
+    if args.execute:
+        print("-" * 50)
+        print("Executing SQL query...")
+        try:
+            result = execute_query(args.db_url, sql_result.sql_code)
+            columns = result["columns"]
+            rows = result["rows"]
+            
+            # Print headers
+            header_str = " | ".join([str(c) for c in columns])
+            print(header_str)
+            print("-" * len(header_str))
+            
+            # Print rows
+            for row in rows:
+                print(" | ".join([str(item) for item in row]))
+            print(f"\n({len(rows)} rows returned)")
+            
+        except SecurityGuardrailError as e:
+            print(f"SECURITY BLOCKED: {e}")
+        except Exception as e:
+            print(f"EXECUTION ERROR: {e}")
 
 if __name__ == "__main__":
     main()

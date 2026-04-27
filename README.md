@@ -6,21 +6,21 @@ The project is inspired by the DBCopilot paper, which proposes separating the pr
 1. Schema routing – identifying the relevant tables in a database
 2. SQL generation – generating the final SQL query from the routed schema
 
-This project builds upon the schema preprocessing and vector-based retrieval pipelines by integrating LLM-based SQL generation and an automated evaluation footprint against the Spider dataset.
+This project builds upon the schema preprocessing and vector-based retrieval pipelines by integrating LLM-based SQL generation, an automated evaluation footprint against the Spider dataset, and a secure conversational UI.
 
 ## Current Functionality
 
 The current implementation supports:
 
-- Extracting tables, columns, primary keys, and foreign keys from `.sql` schema files
-- Converting the schema into a graph representation where tables are nodes and foreign key relationships are edges
-- Embedding table summaries into vector representations using `sentence-transformers`
-- Indexing and retrieving relevant schemas via a `FAISS` vector store given a natural language query
-- Generating SQL queries from natural language questions and retrieved schemas using OpenAI LLMs
-- Benchmarking the Text-to-SQL logic against the 1,034 queries in the Spider dataset
-- Unit tests to verify schema extraction, graph construction, and embedding retrieval
-
-The schema graph and vector index are queried sequentially by an LLM to generate context-aware SQL statements.
+- **Interactive UI**: A full conversational web interface powered by `Streamlit` to query live databases.
+- **Dynamic Schema Extraction**: Utilizing `SQLAlchemy` to dynamically reflect tables, columns, and foreign keys from live database URIs (PostgreSQL, MySQL, SQLite).
+- **Graph Modeling**: Converting the schema into a mathematical `NetworkX` graph representation where tables are nodes and foreign key relationships are edges.
+- **Zero-Shot Semantic Routing**: Embedding table summaries via `sentence-transformers` and retrieving context mathematically using a `FAISS` vector store.
+- **Composite Routing Logic**: Programmatically routing queries based on difficulty tier, splitting workloads between `gpt-4o` (for simple retrievals) and `gpt-5.5` (for complex Chain-of-Thought reasoning).
+- **Live Database Execution**: Automatically connecting to the live database URI to safely execute the generated SQL and return real-time results (via pandas dataframes) directly to the user.
+- **Security Guardrails**: Leveraging `sqlglot` for deep AST-based static analysis to instantly block malicious execution payloads like `DROP` or `INSERT` before they ever reach the live database.
+- **Automated Benchmarking**: An asynchronous testing pipeline to evaluate Exact Match and Execution Accuracy against the 1,034 queries in the Spider dataset.
+- **Test-Driven Development**: Comprehensive Pytest suites verifying extraction, graph integrity, semantic matching, and execution security.
 
 ## Repository Structure
 
@@ -28,15 +28,16 @@ The schema graph and vector index are queried sequentially by an LLM to generate
 NORPCopilot/
 ├── src/
 │   └── norpcopilot/       # Core Python package
-│       ├── schema/        # SQL parsing and schema extraction
+│       ├── schema/        # SQLAlchemy dynamic extraction
 │       ├── retrieval/     # Vector embedding and FAISS indexing
 │       ├── graph/         # Schema graph construction
-│       └── cli/           # Command-line entry points
-├── data/
-│   ├── processed/         # Extracted JSON schemas
-│   └── raw/               # Input SQL DDL files
+│       ├── generation/    # Async LLM generation & prompting
+│       ├── execution/     # AST security guardrails (sqlglot)
+│       └── ui/            # Streamlit web application
+├── data/                  # Processed schemas and SQLite proxy DBs
+├── scripts/               # Benchmarking & efficiency calculation scripts
 ├── tests/                 # Full Pytest suite
-└── pyproject.toml         # Package metadata and dependencies
+└── REPRODUCIBILITY.md     # Definitive benchmark reproduction guide
 ```
 
 ## Setup
@@ -63,14 +64,29 @@ pip install -e .
 
 ## Usage
 
+### Run the Web UI
+Launch the interactive Streamlit chat interface:
+```bash
+streamlit run src/norpcopilot/ui/app.py
+```
+
 ### Extract Schema
-Parse a `.sql` file into structured JSON:
+The system supports two methods of schema extraction into structured JSON:
+
+**Option 1: Live Database URI (Dynamic)**
+Dynamically parse a live database URI (PostgreSQL, MySQL, SQLite) using SQLAlchemy:
+```bash
+python3 -m norpcopilot.schema.db_connector --db-uri sqlite:///data.db --db-name mydb
+```
+
+**Option 2: Static SQL File (Manual)**
+Parse a raw `.sql` database schema file manually:
 ```bash
 python3 -m norpcopilot.schema.parser data/raw/netflixdb-mysql.sql --db-name netflixdb
 ```
 
 ### Route a Query
-Find the most relevant tables for a natural language question:
+Find the most relevant tables for a natural language question via FAISS:
 ```bash
 python3 -m norpcopilot.cli.route \
   --schema_file data/processed/schemas.json \
@@ -78,17 +94,11 @@ python3 -m norpcopilot.cli.route \
   --top_k 3
 ```
 
-### Evaluate Spider Dataset Benchmark
-Before executing the benchmark, ensure you download the official Spider dataset and extract its contents (including `tables.json`, `dev.json`, and the evaluation scripts) into the `data/spider/` directory.
+## Reproducing Benchmarks
+**Prerequisite: Download the Spider Dataset**
+Because the official Spider dataset is extremely large, it is not included in this repository. Before running any evaluations, you must digitally download the official [Spider Dataset](https://yale-lily.github.io/spider) and safely extract its raw contents sequentially into the `data/spider/` directory.
 
-Evaluate the Text-to-SQL accuracy on the Spider development set:
-```bash
-# Generate the SQL predictions
-LLM_MODEL=gpt-4o python3 -m norpcopilot.cli.evaluate --top_k 3 --output results/evaluations/predictions.sql
-
-# Compute exact match accuracy using Spider's official evaluation script
-python3 data/spider/evaluation.py --gold data/spider/dev_gold.sql --pred results/evaluations/predictions.sql --db data/spider/database --table data/spider/tables.json --etype match
-```
+To reproduce the efficiency metrics and mathematical composite routing performance reported in the paper, please refer to the detailed instructions in **`REPRODUCIBILITY.md`**.
 
 ## Running Tests
 
@@ -97,8 +107,7 @@ source venv/bin/activate
 pytest tests/ -v
 ```
 
-The tests verify that:
-- tables and columns are correctly extracted from SQL
-- primary and foreign keys are detected
-- the schema graph correctly represents table relationships
-- vector embeddings are generated and retrieved correctly via FAISS
+The comprehensive Pytest suite mathematically guarantees that:
+- live schema constraints (PKs/FKs) are accurately mapped
+- the schema graph traverses 1-hop dependencies without infinite circular loops
+- destructive AST nodes (`DROP`, `DELETE`) are universally blocked by the security execution guardrails.

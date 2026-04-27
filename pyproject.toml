@@ -17,6 +17,9 @@ dependencies = [
     "openai",
     "pydantic",
     "python-dotenv",
+    "sqlalchemy",
+    "streamlit",
+    "pandas",
 ]
 
 [project.optional-dependencies]

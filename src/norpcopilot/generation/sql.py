@@ -42,12 +42,17 @@ def generate_sql(query: str, database_schema_str: str) -> SQLQuery:
     """Generate SQL from natural language query and database schema."""
     client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
     target_model = os.environ.get("LLM_MODEL", "gpt-4o")
-    response = client.beta.chat.completions.parse(
-        model=target_model,
-        messages=_get_messages(query, database_schema_str),
-        temperature=0.0,
-        response_format=SQLQuery,
-    )
+    kwargs = {
+        "model": target_model,
+        "messages": _get_messages(query, database_schema_str),
+        "response_format": SQLQuery,
+    }
+    if target_model != "gpt-5.5":
+        kwargs["temperature"] = 0.0
+    else:
+        kwargs["temperature"] = 1.0
+        
+    response = client.beta.chat.completions.parse(**kwargs)
     return response.choices[0].message.parsed
 
 import openai
@@ -58,12 +63,17 @@ async def async_generate_sql(query: str, database_schema_str: str) -> SQLQuery:
     target_model = os.environ.get("LLM_MODEL", "gpt-4o")
     for attempt in range(20):
         try:
-            response = await client.beta.chat.completions.parse(
-                model=target_model,
-                messages=_get_messages(query, database_schema_str),
-                temperature=0.0,
-                response_format=SQLQuery,
-            )
+            kwargs = {
+                "model": target_model,
+                "messages": _get_messages(query, database_schema_str),
+                "response_format": SQLQuery,
+            }
+            if target_model != "gpt-5.5":
+                kwargs["temperature"] = 0.0
+            else:
+                kwargs["temperature"] = 1.0
+                
+            response = await client.beta.chat.completions.parse(**kwargs)
             return response.choices[0].message.parsed
         except openai.RateLimitError:
             if attempt == 19:
