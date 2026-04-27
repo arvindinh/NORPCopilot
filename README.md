@@ -1,3 +1,5 @@
+<img width="1920" height="959" alt="Screenshot 2026-04-26 at 8 32 07 PM" src="https://github.com/user-attachments/assets/7533801b-1f95-4c12-a68d-bd8f086ae130" />
+
 # NORPCopilot
 
 NORPCopilot is a prototype system for scalable natural language querying over large databases.  
